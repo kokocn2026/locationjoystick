@@ -11,7 +11,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 object AuthManager {
-    private const val API_URL = "http://api.okoka.top/api.php"
+    private const val API_URL = "https://api.okoka.top/api.php"
     private const val API_TOKEN = "fd6a7cc207ea16e719a586ad0f7ff17f25e715959d9cd8ff6c0c32adea626ade"
     private const val PROJECT_ID = 1
 
