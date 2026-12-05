@@ -4,25 +4,22 @@ import android.content.Context
 import android.provider.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 
 object AuthManager {
-    // 你的卡密后台接口
     private const val API_URL = "http://api.okoka.top/api.php"
-    // 你的 API Key
     private const val API_TOKEN = "fd6a7cc207ea16e719a586ad0f7ff17f25e715959d9cd8ff6c0c32adea626ade"
-    // 你的项目 ID
     private const val PROJECT_ID = 1
 
-    // 获取设备唯一码（防白嫖核心）
     fun getDeviceId(context: Context): String {
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
     }
 
-    // 核心验证方法（后续咱们会往这里传账号密码，现在先写死测试）
-    suspend fun checkAuth(context: Context): Boolean = withContext(Dispatchers.IO) {
+    // 核心请求方法：返回 Pair(是否成功, 提示信息)
+    suspend fun doAuth(context: Context, username: String, password: String, isRegister: Boolean): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         try {
             val deviceId = getDeviceId(context)
             val url = URL(API_URL)
@@ -33,14 +30,16 @@ object AuthManager {
             conn.connectTimeout = 8000
             conn.readTimeout = 8000
 
-            // 这里咱们先构造一个登录请求测试。假设用户名是 testuser，密码 123456
-            // 后面会改成用户在界面上输入的
+            val action = if (isRegister) "register" else "login"
+            
+            // 构造 JSON 请求体
             val jsonInputString = """
                 {
-                    "action": "login",
+                    "action": "$action",
+                    "token": "$API_TOKEN",
                     "project_id": $PROJECT_ID,
-                    "username": "testuser",
-                    "password": "123456",
+                    "username": "$username",
+                    "password": "$password",
                     "device_id": "$deviceId"
                 }
             """.trimIndent()
@@ -52,12 +51,14 @@ object AuthManager {
             val responseCode = conn.responseCode
             if (responseCode == HttpURLConnection.HTTP_OK) {
                 val response = conn.inputStream.bufferedReader().use { it.readText() }
-                // 简单粗暴的判断：服务器返回内容里有没有 "success":true
-                return@withContext response.contains("\"success\":true")
+                val json = JSONObject(response)
+                val success = json.optBoolean("success", false)
+                val message = json.optString("message", "未知错误")
+                return@withContext Pair(success, message)
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        return@withContext false // 网络差、服务器挂了、账号密码错，一律拦截
+        return@withContext Pair(false, "网络请求失败，请检查网络")
     }
 }
