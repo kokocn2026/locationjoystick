@@ -12,8 +12,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -45,11 +50,8 @@ private const val TAG = "MainActivity"
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var deepLinkRepository: DeepLinkRepository
-
     @Inject lateinit var groupRepository: GroupRepository
-
     @Inject lateinit var shortLinkResolver: GoogleMapsShortLinkResolver
-
     @Inject lateinit var gpxOpenRepository: GpxOpenRepository
 
     private val navigateToMapMutableFlow = MutableSharedFlow<Unit>(replay = 1)
@@ -74,16 +76,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-                // ---- 授权拦截开始 ----
-        kotlinx.coroutines.MainScope().launch {
-            val isAuth = AuthManager.checkAuth(this@MainActivity)
-            if (!isAuth) {
-                android.widget.Toast.makeText(this@MainActivity, "请先登录或充值", android.widget.Toast.LENGTH_LONG).show()
-                finish()
-                return@launch
-            }
-        }
-        // ---- 授权拦截结束 ----
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
@@ -100,53 +93,89 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val themeViewModel: ThemeViewModel = hiltViewModel()
-            val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
-            val darkTheme = themeMode == ThemeMode.DARK
-            val guidedPath by themeViewModel.guidedPath.collectAsStateWithLifecycle()
-            // The default auto style follows the system theme, not the in-app choice.
-            LaunchedEffect(darkTheme) {
-                val barStyle =
-                    if (darkTheme) {
-                        SystemBarStyle.dark(Color.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                    }
-                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
-            }
-            LjTheme(guidedPath = guidedPath, darkTheme = darkTheme) {
-                val accessibilityViewModel: AccessibilityDisclosureViewModel = hiltViewModel()
-                val showAccessibilityDisclosure by showAccessibilityDisclosureFlow.collectAsStateWithLifecycle()
-                // The first-run disclosure lives in onboarding; this serves the widget/intent path.
-                if (showAccessibilityDisclosure) {
-                    val context = LocalContext.current
-                    AccessibilityDisclosureDialog(
-                        onAccept = {
-                            showAccessibilityDisclosureFlow.value = false
-                            accessibilityViewModel.record(true)
-                            // Below API 30 the service is disabled, so the settings screen has nothing to turn on.
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                context.startActivity(
-                                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                )
+            var isLoggedIn by remember { mutableStateOf(false) }
+            var isLoading by remember { mutableStateOf(false) }
+            var errorMsg by remember { mutableStateOf<String?>(null) }
+            val scope = rememberCoroutineScope()
+
+            if (!isLoggedIn) {
+                // === 登录拦截界面 ===
+                MaterialTheme {
+                    LoginScreen(
+                        isLoading = isLoading,
+                        errorMsg = errorMsg,
+                        onLoginClick = { username, password, isRegister ->
+                            if (username.isBlank() || password.isBlank()) {
+                                errorMsg = "账号或密码不能为空"
+                                return@LoginScreen
                             }
-                        },
-                        onDecline = {
-                            showAccessibilityDisclosureFlow.value = false
-                            accessibilityViewModel.record(false)
-                        },
+                            isLoading = true
+                            errorMsg = null
+                            scope.launch {
+                                val (success, message) = AuthManager.doAuth(
+                                    context = this@MainActivity,
+                                    username = username,
+                                    password = password,
+                                    isRegister = isRegister
+                                )
+                                isLoading = false
+                                if (success) {
+                                    isLoggedIn = true
+                                } else {
+                                    errorMsg = message
+                                }
+                            }
+                        }
                     )
                 }
-                LjApp(
-                    navigateToMapFlow = navigateToMapFlow,
-                    navigateToRouteCreatorFlow = navigateToRouteCreatorFlow,
-                    navigateToFavoritesFlow = navigateToFavoritesFlow,
-                    navigateToRoutesFlow = navigateToRoutesFlow,
-                    navigateToCaptureFlow = navigateToCaptureFlow,
-                    deepLinkFailedFlow = deepLinkFailedFlow,
-                    gpxOpenFailedFlow = gpxOpenFailedFlow,
-                )
+            } else {
+                // === 登录成功，原版 App 界面 ===
+                val themeViewModel: ThemeViewModel = hiltViewModel()
+                val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
+                val darkTheme = themeMode == ThemeMode.DARK
+                val guidedPath by themeViewModel.guidedPath.collectAsStateWithLifecycle()
+                
+                LaunchedEffect(darkTheme) {
+                    val barStyle =
+                        if (darkTheme) {
+                            SystemBarStyle.dark(Color.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        }
+                    enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+                }
+                LjTheme(guidedPath = guidedPath, darkTheme = darkTheme) {
+                    val accessibilityViewModel: AccessibilityDisclosureViewModel = hiltViewModel()
+                    val showAccessibilityDisclosure by showAccessibilityDisclosureFlow.collectAsStateWithLifecycle()
+                    if (showAccessibilityDisclosure) {
+                        val context = LocalContext.current
+                        AccessibilityDisclosureDialog(
+                            onAccept = {
+                                showAccessibilityDisclosureFlow.value = false
+                                accessibilityViewModel.record(true)
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                    context.startActivity(
+                                        Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            },
+                            onDecline = {
+                                showAccessibilityDisclosureFlow.value = false
+                                accessibilityViewModel.record(false)
+                            },
+                        )
+                    }
+                    LjApp(
+                        navigateToMapFlow = navigateToMapFlow,
+                        navigateToRouteCreatorFlow = navigateToRouteCreatorFlow,
+                        navigateToFavoritesFlow = navigateToFavoritesFlow,
+                        navigateToRoutesFlow = navigateToRoutesFlow,
+                        navigateToCaptureFlow = navigateToCaptureFlow,
+                        deepLinkFailedFlow = deepLinkFailedFlow,
+                        gpxOpenFailedFlow = gpxOpenFailedFlow,
+                    )
+                }
             }
         }
 
