@@ -74,6 +74,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+                // ---- 授权拦截开始 ----
+        kotlinx.coroutines.MainScope().launch {
+            val isAuth = AuthManager.checkAuth(this@MainActivity)
+            if (!isAuth) {
+                android.widget.Toast.makeText(this@MainActivity, "请先登录或充值", android.widget.Toast.LENGTH_LONG).show()
+                finish()
+                return@launch
+            }
+        }
+        // ---- 授权拦截结束 ----
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
