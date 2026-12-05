@@ -1,38 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 软件核心名称 -->
     <string name="app_name">神秘人位置</string>
     <string name="accessibility_service_label">神秘人位置助手</string>
-    <string name="accessibility_service_description">"Used only by two optional features, after you tap Accept on the in-app Accessibility disclosure: Tap to Walk and Reconnect accessory. Takes screenshots while you walk in the game with Tap to Walk on (about every 3 seconds), and to see whether your accessory is disconnected. Only while Pokémon GO is on your screen. Taps its connect button only when you turned Reconnect accessory on. Screenshots stay on your phone and are deleted when done. Nothing is collected or shared. Not an accessibility tool for users with disabilities."</string>
-    <string name="app_couldn_t_open_that_link">"Couldn't open that link"</string>
-    <string name="drawer_close_menu_cd">"Close menu"</string>
-    <string name="drawer_home">"Home"</string>
-    <string name="drawer_map">"Map"</string>
-    <string name="drawer_routes">"Routes"</string>
-    <string name="drawer_favorites">"Favorites"</string>
-    <string name="drawer_group_sync">"Group Sync"</string>
-    <string name="drawer_settings">"Settings"</string>
-    <string name="drawer_website">"Website"</string>
-    <string name="drawer_discord">"Discord"</string>
-    <string name="drawer_acknowledgements">"Acknowledgements"</string>
-    <string name="drawer_external_link_hint">"Opens in browser"</string>
-    <string name="idle_map_description">"Spoof your GPS location and control movement on the map."</string>
-    <string name="idle_routes_description">"Replay saved routes."</string>
-    <string name="idle_favorites_description">"Teleport or walk to saved locations."</string>
-    <string name="idle_group_sync_description">"Mirror your location to other devices on the same Wi-Fi."</string>
-    <string name="idle_settings_description">"Change app and spoofing settings."</string>
-    <string name="whats_new_new_and_improved">"New &amp; Improved"</string>
-    <string name="whats_new_fixes">"Fixes"</string>
-    <string name="whats_new_what_s_new">"What's new"</string>
-    <string name="whats_new_what_s_new_in_version">"What's new in v%1$s"</string>
-    <string name="whats_new_dismiss_cd">"Dismiss"</string>
-    <string name="whats_new_couldn_t_load_what_s_new">"Couldn't load what's new. Check your connection, or view the full changelog online."</string>
+    <string name="accessibility_service_description">"仅在您于应用内接受无障碍声明并开启“点击行走”或“重连配件”这两个可选功能时使用。截图保存在您的手机上并在完成后删除。不收集也不共享任何信息。"</string>
+    
+    <!-- 提示语 -->
+    <string name="app_couldn_t_open_that_link">"无法打开该链接"</string>
+    <string name="drawer_close_menu_cd">"关闭菜单"</string>
+    <string name="drawer_external_link_hint">"在浏览器中打开"</string>
+    
+    <!-- 侧边栏菜单 -->
+    <string name="drawer_home">"首页"</string>
+    <string name="drawer_map">"地图模拟"</string>
+    <string name="drawer_routes">"路线回放"</string>
+    <string name="drawer_favorites">"我的收藏"</string>
+    <string name="drawer_group_sync">"组队同步"</string>
+    <string name="drawer_settings">"偏好设置"</string>
+    <string name="drawer_website">"官方客服"</string>
+    <string name="drawer_discord">"加入交流群"</string>
+    <string name="drawer_acknowledgements">"版本信息"</string>
+    
+    <!-- 首页卡片描述 -->
+    <string name="idle_map_description">"在地图上定位您的 GPS 位置并精准控制移动。"</string>
+    <string name="idle_routes_description">"一键回放保存的定位路线。"</string>
+    <string name="idle_favorites_description">"瞬间传送或步行至您收藏的地点。"</string>
+    <string name="idle_group_sync_description">"将您的位置镜像到同一 Wi-Fi 下的其他设备。"</string>
+    <string name="idle_settings_description">"更改应用偏好和设定定位参数。"</string>
+    <string name="idle_capture_description">"收集地图链接，快速生成您的专属路线。"</string>
+    <string name="drawer_capture">"采集路线"</string>
+
+    <!-- 更新提示类（直接替换掉原作者信息） -->
+    <string name="whats_new_new_and_improved">"全新升级"</string>
+    <string name="whats_new_fixes">"问题修复"</string>
+    <string name="whats_new_what_s_new">"更新公告"</string>
+    <string name="whats_new_what_s_new_in_version">"%1$s 版本更新"</string>
+    <string name="whats_new_dismiss_cd">"忽略"</string>
+    <string name="whats_new_couldn_t_load_what_s_new">"无法加载更新公告，请检查网络连接。"</string>
     <string name="whats_new_bullet">"•"</string>
-    <string name="whats_new_got_it">"Got it"</string>
-    <string name="whats_new_view_full_changelog">"View full changelog"</string>
-    <string name="drawer_capture">Capture</string>
-    <string name="idle_capture_description">Collect map links, then save them as a route.</string>
-    <string name="whats_new_popup_cd">"What's new in this version"</string>
-    <string name="update_available_cd">"Update available: version %1$s"</string>
-    <string name="update_available_label">"v%1$s available"</string>
-    <string name="update_available_dismiss_cd">"Dismiss"</string>
+    <string name="whats_new_got_it">"我知道了"</string>
+    <string name="whats_new_view_full_changelog">"查看历史更新"</string>
+    <string name="whats_new_popup_cd">"此版本的更新内容"</string>
+    
+    <!-- 彻底干掉原作者  更新信息的入口 -->
+    <string name="update_available_cd">"有可用更新：版本 %1$s"</string>
+    <string name="update_available_label">"v%1$s 可用"</string>
+    <string name="update_available_dismiss_cd">"忽略"</string>
 </resources>
