@@ -8,6 +8,7 @@ import org.json.JSONObject
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 object AuthManager {
     // 确认用 https
@@ -66,5 +67,32 @@ object AuthManager {
             e.printStackTrace()
             return@withContext Pair(false, "异常信息: ${e.message}")
         }
+    }
+
+    // ======== 下面是新增的支付请求 ========
+    suspend fun createPayment(context: Context, username: String): String? = withContext(Dispatchers.IO) {
+        try {
+            val url = URL("https://api.okoka.top/pay.php")
+            val conn = url.openConnection() as HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            conn.doOutput = true
+            conn.connectTimeout = 10000
+            conn.readTimeout = 10000
+
+            val postData = "username=${URLEncoder.encode(username, "UTF-8")}&money=0.01"
+            OutputStreamWriter(conn.outputStream, "UTF-8").use { it.write(postData) }
+
+            if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                val response = conn.inputStream.bufferedReader().use { it.readText() }
+                val json = JSONObject(response)
+                if (json.optBoolean("success", false)) {
+                    return@withContext json.optString("pay_url")
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return@withContext null
     }
 }
